@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import fg from 'fast-glob';
 import { type InlineConfig, searchForWorkspaceRoot } from 'vite';
 import { apiPlugin } from './api-plugin.ts';
 import { currentPlugin } from './current-plugin.ts';
@@ -101,7 +102,13 @@ export async function createViteConfig(opts: CreateViteConfigOptions): Promise<I
       },
     },
     optimizeDeps: {
-      entries: [path.join(APP_ROOT, 'main.tsx')],
+      // Docs load through virtual:open-pdf/docs, which the scanner skips. Without them as
+      // entries, `@autono/open-pdf` imported by a doc is found on the first visit and Vite
+      // reloads the page.
+      entries: [
+        path.join(APP_ROOT, 'main.tsx'),
+        `${fg.convertPathToPattern(docsAbs)}/*/index.{tsx,jsx,ts,js}`,
+      ],
       // takumi-pdf's Vite entry top-level-awaits WASM init, which dep
       // pre-bundling rejects. Serve it as native ESM instead.
       exclude: ['takumi-pdf', '@takumi-rs/helpers'],
