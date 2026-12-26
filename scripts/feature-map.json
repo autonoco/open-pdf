@@ -1,0 +1,37 @@
+{
+  "dir": "feature-map",
+  "roots": [
+    "apps",
+    "packages",
+    "docs",
+    "notes",
+    "tools",
+    ".github",
+    ".changeset",
+    ".agents",
+    ".claude"
+  ],
+  "code": "^(apps|packages|tools)/.+\\.(ts|tsx|mts|mjs)$",
+  "skip": "\\.(test|spec)\\.|/(tests?|e2e|qa|__tests__|fixtures?)/|\\.(gen|d)\\.|components/ui/|^apps/demo/|/templates?/|/workspace/(ui|lib|hooks)/",
+  "folders": [
+    "apps",
+    "packages",
+    "packages/core/src",
+    "packages/core/src/app",
+    "packages/core/src/app/components",
+    "packages/core/src/app/lib",
+    "apps/desktop/src"
+  ],
+  "tooBroad": [
+    "apps",
+    "packages",
+    "packages/core",
+    "packages/core/src",
+    "packages/core/src/app",
+    "packages/core/src/app/components",
+    "packages/core/src/app/lib",
+    "packages/core/src/vite",
+    "apps/desktop",
+    "apps/desktop/src"
+  ]
+}

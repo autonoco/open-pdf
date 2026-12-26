@@ -4,6 +4,10 @@ You are working on the **open-pdf framework** — the runtime, CLI, and tooling 
 
 (Doc-authoring guidance lives in the `doc-authoring` / `create-doc` skills under `apps/demo/.claude/skills/`. Use those only when editing files inside `apps/demo/docs/`.)
 
+## Start here
+
+[FEATURES.md](FEATURES.md) lists every feature and where its code lives. Look the feature up before you search the repo. When you add, move or remove a feature, change its `feature-map` file in the same pull request and run `node scripts/feature-map.mjs`.
+
 ## Layout
 
 pnpm + Turbo monorepo.

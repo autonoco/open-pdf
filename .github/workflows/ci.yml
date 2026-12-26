@@ -29,6 +29,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Check the feature map
+        run: node scripts/feature-map.mjs --check
+
       - name: Run format check
         run: pnpm format:check
 
