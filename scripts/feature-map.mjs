@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
-const read = (path) => readFileSync(join(root, path), 'utf8');
+const read = (path) => readFileSync(join(root, path), 'utf8').replaceAll('\r\n', '\n');
 const config = JSON.parse(readFileSync(join(here, 'feature-map.json'), 'utf8'));
 
 const INDEX = 'FEATURES.md';
@@ -19,12 +19,16 @@ const FIELDS = [...REQUIRED, 'Code', 'Data', 'Platform', 'Docs', 'Status'];
 const STATUSES = ['partial', 'behind a flag', 'retired, code remains', 'unclear'];
 const LARGE_FILE_LINES = 300;
 
-const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], {
-  cwd: root,
-  encoding: 'utf8',
-  maxBuffer: 1 << 26,
-})
-  .split('\n')
+const files = execFileSync(
+  'git',
+  ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+  {
+    cwd: root,
+    encoding: 'utf8',
+    maxBuffer: 1 << 26,
+  },
+)
+  .split('\0')
   .filter((path) => path && existsSync(join(root, path)));
 const known = new Set(files.flatMap((file) => [file, ...parents(file)]));
 
@@ -82,15 +86,17 @@ function index() {
     ].join('\n'),
   );
   const page = read(INDEX);
-  const [before, after] = [page.split(START)[0], page.split(END)[1]];
-  if (after === undefined) throw new Error(`${INDEX}: keep the ${START} and ${END} lines`);
+  const [start, end] = [page.indexOf(START), page.indexOf(END)];
+  if (start < 0 || end < start)
+    throw new Error(`${INDEX}: keep the ${START} line, and the ${END} line after it`);
+  const [before, after] = [page.slice(0, start), page.slice(end + END.length)];
   return `${before}${START}\n\n${tables.join('\n\n')}\n\n${END}${after}`;
 }
 
 /** Paths are written in backticks from the repository root. A path in another repository is not. */
 function pathsIn(text) {
   const spans = [...text.matchAll(/`([^`\s]+)`/gu)].map(([, span]) => span.replace(/\/$/u, ''));
-  return spans.filter((span) => span.includes('/') && config.roots.includes(span.split('/')[0]));
+  return spans.filter((span) => config.roots.includes(span.split('/')[0]));
 }
 
 function problems() {
@@ -106,11 +112,7 @@ function problems() {
   const mapped = new Set(areas.flatMap(({ text }) => pathsIn(text)));
   const skip = new RegExp(config.skip, 'u');
   const code = files.filter((file) => new RegExp(config.code, 'u').test(file) && !skip.test(file));
-  const folders = new Set(
-    code.flatMap((file) =>
-      parents(file).filter((folder) => config.folders.includes(dirname(folder))),
-    ),
-  );
+  const folders = new Set(code.map((file) => dirname(file)).filter((folder) => folder !== '.'));
   const isNamed = (path) =>
     mapped.has(path) ||
     parents(path).some((folder) => mapped.has(folder) && !config.tooBroad.includes(folder));
@@ -118,7 +120,7 @@ function problems() {
     if (!isNamed(folder) && ![...mapped].some((path) => path.startsWith(`${folder}/`)))
       found.push(`${folder}: this folder is in no feature`);
   for (const file of code)
-    if (!isNamed(file) && read(file).split('\n').length > LARGE_FILE_LINES)
+    if (!isNamed(file) && read(file).replace(/\n$/u, '').split('\n').length > LARGE_FILE_LINES)
       found.push(`${file}: over ${LARGE_FILE_LINES} lines and in no feature`);
   if (index() !== read(INDEX)) found.push(`${INDEX}: run node scripts/feature-map.mjs`);
   return found;
