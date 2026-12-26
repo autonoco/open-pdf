@@ -167,7 +167,7 @@ Registers the `/__*` endpoints the app uses, and refuses writes that come from a
 
 - Reach: automatic while the dev server runs, also behind a proxy that forwards the host name
 - Start: `packages/core/src/vite/api-plugin.ts`
-- Code: `packages/core/src/vite/routes` (one file per endpoint group), `packages/core/src/http/request-guard.ts` (origin and content type check)
+- Code: `packages/core/src/vite/routes` (one file per endpoint group), `packages/core/src/http/request-guard.ts` (origin check, and content type where a route asks for a JSON body)
 - Proof: `packages/core/src/http/request-guard.test.ts`, `packages/core/e2e/tests/dev-api.spec.ts`
 
 ## Checksums on dev server responses
